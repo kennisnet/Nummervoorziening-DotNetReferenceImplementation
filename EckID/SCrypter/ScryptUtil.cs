@@ -18,7 +18,7 @@ limitations under the License.
 
 using System;
 using System.Text;
-using CryptSharp.Utility;
+using CryptSharp.Core.Utility;
 
 namespace EckID.SCrypter
 {

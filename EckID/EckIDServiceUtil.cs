@@ -18,9 +18,9 @@ limitations under the License.
 
 namespace EckID
 {
+    using Microsoft.Extensions.Configuration;
     using System;
     using System.Collections.Generic;
-    using System.Configuration;
     using System.IO;
     using System.Net;
     using System.Security.Cryptography.X509Certificates;
@@ -88,7 +88,31 @@ namespace EckID
         /// </summary>
         private EckIDServiceUtil()
         {
-            _eckIdClient = new EckIDPortClient();
+            var binding = new CustomBinding();
+            
+            var textMessageEncoding = new TextMessageEncodingBindingElement
+            {
+                MessageVersion = MessageVersion.Soap11WSAddressing10
+            };
+            binding.Elements.Add(textMessageEncoding);
+            var httpsTransport = new HttpsTransportBindingElement
+            {
+                MaxReceivedMessageSize = 524288000,
+                RequireClientCertificate = true,
+                AuthenticationScheme = System.Net.AuthenticationSchemes.Anonymous
+            };
+            binding.Elements.Add(httpsTransport);
+
+            // Create the endpoint address
+            var endpointAddress = new EndpointAddress("https://service-t.ketenid.nl/eck/ws/201703/");
+
+            // Create the channel factory
+            var factory = new ChannelFactory<EckIDPort>(binding, endpointAddress);
+
+            // Create the client
+            var client = factory.CreateChannel();
+            
+            _eckIdClient = new EckIDPortClient(binding, endpointAddress);
         }
 
         /// <summary>
@@ -100,9 +124,17 @@ namespace EckID
             {
                 if (_instance == null)
                 {
+                    var configuration = new ConfigurationBuilder()
+                        .AddJsonFile("appsettings.json")
+                        .Build();
+                    
                     _instance = new EckIDServiceUtil();
-                    _instance.InitializeCertificate();
-                    _instance.SetupAddressingHeaders();
+                    
+                    _instance.InitializeCertificate(configuration.GetSection("certificateFileName").Value, 
+                        configuration.GetSection("certificatePassword").Value, 
+                        configuration.GetSection("certificateDnsIdentity").Value);
+                    
+                    _instance.SetupAddressingHeaders(configuration.GetSection("instanceOIN").Value);
                 }
 
                 return _instance;
@@ -247,29 +279,29 @@ namespace EckID
         /// <summary>
         /// Function to initialize the certificate used to communicate with the Nummervoorziening service.
         /// </summary>
-        private void InitializeCertificate()
+        private void InitializeCertificate(String certificateFileName, String certificatePassword, String certificateDnsIdentity)
         {
             _pathToCertificate = Path.Combine(
                 AppDomain.CurrentDomain.BaseDirectory,
-                ConfigurationManager.AppSettings["certificateFileName"]);
-            _certificatePassword = ConfigurationManager.AppSettings["certificatePassword"];
-
+               certificateFileName);
+            _certificatePassword = certificatePassword;
+            
             // Explicitly set the configuration to use TLS 1.2
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-
+            //
             string serviceCertPath = string.Empty;
-
+            
             // Try to read the certificate, and if successful, add it to the bundle of certificates
             try
             {
                 _myCertificate = new X509Certificate2(_pathToCertificate, _certificatePassword);
-
+            
                 serviceCertPath = Path.Combine(
                     AppDomain.CurrentDomain.BaseDirectory,
-                    ConfigurationManager.AppSettings["certificateFileName"]);
+                    certificateFileName);
                 
-                EndpointIdentity.CreateDnsIdentity(ConfigurationManager.AppSettings["certificateDnsIdentity"]);
-
+                // EndpointIdentity.CreateDnsIdentity(ConfigurationManager.AppSettings["certificateDnsIdentity"]);
+            
                 if (_eckIdClient.ClientCredentials != null)
                 {
                     _eckIdClient.ClientCredentials.ClientCertificate.Certificate = _myCertificate;
@@ -284,17 +316,17 @@ namespace EckID
         /// <summary>
         /// Sets up the standard SOAP addressing headers (which are missing from the default configuration in WCF)
         /// </summary>
-        private void SetupAddressingHeaders()
+        private void SetupAddressingHeaders(String instanceOIN)
         {
             XmlDocument xmlDoc = new XmlDocument();
             XmlNode xmlNode = xmlDoc.CreateNode(XmlNodeType.Element, "Address", WsAddressingNamespace);
-            xmlNode.InnerText = SoapAnonymousOin + ConfigurationManager.AppSettings["instanceOIN"];
-
+            xmlNode.InnerText = SoapAnonymousOin + instanceOIN;
+            
             AddressHeader fromHeader = AddressHeader.CreateAddressHeader("From", WsAddressingNamespace, xmlNode);
-
+            
             EndpointAddressBuilder endpointAddressBuilder = new EndpointAddressBuilder(_eckIdClient.Endpoint.Address);
             endpointAddressBuilder.Headers.Add(fromHeader);
-
+            
             _eckIdClient.Endpoint.Address = endpointAddressBuilder.ToEndpointAddress();
         }
     }

@@ -125,26 +125,7 @@ namespace EckID.Operations
         private string GetFaultActorFromException(FaultException fe)
         {
             MessageFault fault = fe.CreateMessageFault();
-            XmlDocument doc = new XmlDocument();
-            XPathNavigator nav = doc.CreateNavigator();
-
-            if (nav != null)
-            {
-                using (XmlWriter writer = nav.AppendChild())
-                {
-                    fault.WriteTo(writer, EnvelopeVersion.Soap11);
-                }
-
-                XmlNodeList xmlNodeList = doc.GetElementsByTagName("faultactor");
-
-                if (xmlNodeList.Count > 0)
-                {
-                    XmlNode xmlNode = xmlNodeList.Item(0);
-                    return xmlNode.InnerText;
-                }
-            }
-
-            return string.Empty;
+            return fault.Actor;
         }
     }
 }

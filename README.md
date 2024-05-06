@@ -16,15 +16,15 @@ De Nummervoorziening - C#.NET Client Reference Application is een client impleme
 Voor alle bovenstaande functionaliteiten wordt gebruik gemaakt van SOAP Messaging tussen de verschillende actoren. Authenticatie vindt plaats middels PKI-Certificaten die over TLS worden uitgewisseld. Aanvullende informatie over Nummervoorziening kan gevonden worden op de [Edukoppeling Wiki] van [Stichting Kennisnet].  
 
 ## Version
-0.1.2-SNAPSHOT (20210531)
+1.0.0 (20240506)
 
 ## Gebruikte Technologiën
 
 Bij de ontwikkeling van Nummervoorziening - C#.NET Client Reference Application zijn diverse technologiën ingezet:
- * .NET v4.8 - Microsoft's .NET Framework
- * Visual Studio 2019 - Ontwikkelomgeving
-   * svcutil.exe - Utility voor het creëren van WCF proxy service interface op basis van een WSDL
- * CryptSharp v2.1.0 - Library voor het genereren van hashes middels diverse technologiën waaronder SCrypt
+ * .NET core v8 - Microsoft's .NET Framework
+ * JetBrains Rider - Ontwikkelomgeving
+   * dotnet-svcutil - Utility voor het creëren van WCF proxy service interface op basis van een WSDL
+ * CryptSharp.NET v7.0.1 - Library voor het genereren van hashes middels diverse technologiën waaronder SCrypt
  * Fiddler - TLS/SSL debugging
  * Wireshark - TLS/SSL debugging
  * SOAP UI - Functional Testing framework for SOAP and REST APIs
@@ -110,7 +110,7 @@ Voor de ontwikkeling van de applicatie is de WSDL als uitgangspunt genomen. De g
 
 Voor het omzetten van een WSDL naar gegenereerde code zijn uit de .NET toolset grofweg twee utilities beschikbaar; *wsdl.exe* en *svcutil.exe*. De utility wsdl.exe zet een WSDL om in een webservice, waarbij de nieuwe class SoapHttpClientProtocol overerft. Het resultaat kan gebruikt worden als ASMX webservice. De utility *svcutil.exe* zet een WSDL om in een WCF proxy class (interface), die gebruikt kan worden door webservices door de interface te implementeren en de class SoapHttpClientProtocol te overerven. Omdat het nieuwere WCF door Microsoft is aangemerkt om ASMX services te vervangen, is voor de ontwikkeling van deze applicatie gekozen om de webservices middels WCF te implementeren. De gebruikte commando voor de utility is als volgt:
 ```
-svcutil.exe /mc /syncOnly eckid.wsdl
+dotnet-svcutil eckid.wsdl --sync --wrapped
 ```
 
 Omdat deze tool de wsaw:UsingAddressing property niet kent, is het wellicht nodig om deze eerst uit de WSDL te verwijderen voordat de svcutil successvol kan worden uitgevoerd. Het weglaten van deze property heeft functioneel geen consequenties, zolang de WCF configuratie juist is vormgegeven.
@@ -118,7 +118,7 @@ Omdat deze tool de wsaw:UsingAddressing property niet kent, is het wellicht nodi
 In de applicatie is de gegenereerde class één-op-één overgenomen: EckID.cs, De methodes eindigend op een 1, waaronder pingRequest1, pingResponse1 etc., zijn door de svcutil aangemaakte wrapper objecten, Zo is de pingRequest1() aangemaakt als een wrapper voor het pingRequest object, en wordt gebruikt als payload voor de pingOperation. Als antwoord van de pingOperation wordt de pingResponse1 teruggegeven, dat de pingResponse object bevat.
 
 ## Installatie
-De applicatie is gebouwd voor en getest onder Windows 10. Om de applicatie succesvol te laten draaien moet aan een aantal randvoorwaarden worden voldaan:
+De applicatie is gebouwd voor en getest onder MacOS. Om de applicatie succesvol te laten draaien moet aan een aantal randvoorwaarden worden voldaan:
  * De machine dient een geldig en geregistreerd TLS client certificaat te hebben waarmee geidentificeerd kan worden bij de Nummervoorziening applicatie
  * Het certificaat is in de juiste directory geplaatst (naast de *App.config*)
  * App.config aangepast op basis van certificaat gegevens

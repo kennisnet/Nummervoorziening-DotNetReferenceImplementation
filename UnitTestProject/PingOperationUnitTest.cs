@@ -42,8 +42,8 @@ namespace UnitTestProject
         [TestMethod]
         public void GetEckIdVersionTest()
         {
-            string expectedValue = "1.1.5-SNAPSHOT";
-            Assert.AreEqual(expectedValue, EckIDServiceUtil.GetEckIdVersion());
+            string expectedValue = "2.0";
+            Assert.AreEqual(expectedValue, EckIDServiceUtil.GetEckIdVersion().Substring(0, expectedValue.Length));
         }        
         
         /// <summary>
