@@ -16,26 +16,25 @@ limitations under the License.
 */
 #endregion
 
-namespace UnitTestProject
+namespace UnitTestProject;
+
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+/// <summary>
+/// Demonstrates correct usage of the "Retrieve Sectors" operation.
+/// </summary>
+[TestClass]
+public class RetrieveSectorsOperationUnitTest : AbstractUnitTest
 {
-    using Microsoft.VisualStudio.TestTools.UnitTesting;
-
     /// <summary>
-    /// Demonstrates correct usage of the "Retrieve Sectors" operation.
+    /// Tests that the Nummervoorziening service returns non empty list of active sectors.
     /// </summary>
-    [TestClass]
-    public class RetrieveSectorsOperationUnitTest : AbstractUnitTest
+    [TestMethod]
+    public void GetSectorsTest()
     {
-        /// <summary>
-        /// Tests that the Nummervoorziening service returns non empty list of active sectors.
-        /// </summary>
-        [TestMethod]
-        public void GetSectorsTest()
-        {
-            Sector[] sectors = EckIDServiceUtil.GetSectors();
+        var sectors = EckIdServiceUtil.GetSectors();
 
-            Assert.IsNotNull(sectors);
-            Assert.IsTrue(sectors.Length > 0);
-        }
+        Assert.IsNotNull(sectors);
+        Assert.IsNotEmpty(sectors);
     }
 }

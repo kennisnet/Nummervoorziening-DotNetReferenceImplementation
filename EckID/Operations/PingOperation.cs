@@ -16,105 +16,104 @@ limitations under the License.
 */
 #endregion
 
-namespace EckID.Operations
+namespace EckID.Operations;
+
+using System;
+
+/// <summary>
+/// This class reflects the Ping operation of the Nummervoorziening service
+/// </summary>
+public class PingOperation
 {
-    using System;
+    /// <summary>
+    /// The EckID object for communication with the service
+    /// </summary>
+    private readonly EckIDPortClient _eckIdClient;
 
     /// <summary>
-    /// This class reflects the Ping operation of the Nummervoorziening service
+    /// The actual Ping Request object
     /// </summary>
-    public class PingOperation
+    private readonly PingRequest _pingRequest = new();
+
+    /// <summary>
+    /// The wrapper class containing the request to be sent to the service
+    /// </summary>
+    private readonly pingRequest1 _pingRequestWrapper = new();
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="PingOperation" /> class with a reference to the ShoolIDClient proxy class
+    /// </summary>
+    /// <param name="eckIdClient">An initialized EckIDPortClient proxy class</param>
+    public PingOperation(EckIDPortClient eckIdClient)
     {
-        /// <summary>
-        /// The EckID object for communication with the service
-        /// </summary>
-        private readonly EckIDPortClient _eckIdClient;
+        _eckIdClient = eckIdClient;
+    }
 
-        /// <summary>
-        /// The actual Ping Request object
-        /// </summary>
-        private readonly PingRequest _pingRequest = new PingRequest();
-
-        /// <summary>
-        /// The wrapper class containing the request to be send to the service
-        /// </summary>
-        private readonly pingRequest1 _pingRequestWrapper = new pingRequest1();
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="PingOperation" /> class with a reference to the ShoolIDClient proxy class
-        /// </summary>
-        /// <param name="eckIdClient">An initialized EckIDPortClient proxy class</param>
-        public PingOperation(EckIDPortClient eckIdClient)
+    /// <summary>
+    /// Checks through a PingRequest whether the EckID servivce is available
+    /// </summary>
+    /// <returns>TRUE if the service is up and running</returns>
+    public bool IsAvailable()
+    {
+        try
         {
-            _eckIdClient = eckIdClient;
+            _pingRequestWrapper.pingRequest = _pingRequest;
+            var pingResponseWrapper = _eckIdClient.ping(_pingRequestWrapper);
+            var pingReponse = pingResponseWrapper.pingResponse;
+            return pingReponse.available;
         }
-
-        /// <summary>
-        /// Checks through a PingRequest whether the EckID servivce is available
-        /// </summary>
-        /// <returns>TRUE if the service is up and running</returns>
-        public bool IsAvailable()
+        catch (NullReferenceException nre)
         {
-            try
-            {
-                _pingRequestWrapper.pingRequest = _pingRequest;
-                pingResponse1 pingResponseWrapper = _eckIdClient.ping(_pingRequestWrapper);
-                PingResponse pingReponse = pingResponseWrapper.pingResponse;
-                return pingReponse.available;
-            }
-            catch (NullReferenceException nre)
-            {
-                // Empty response; Service seems to be down
-                System.Diagnostics.Debug.Write(nre.Message);
-            }           
+            // Empty response; Service seems to be down
+            System.Diagnostics.Debug.Write(nre.Message);
+        }           
 
-            return false;
-        }
+        return false;
+    }
 
-        /// <summary>
-        /// Retrieves the current DateTime of the School ID server
-        /// </summary>
-        /// <returns>Null upon errors, else the DateTime retrieved from the server</returns>
-        public DateTime? GetEckIDDateTime()
-        {           
-            try
-            {
-                _pingRequestWrapper.pingRequest = _pingRequest;
-                pingResponse1 pingResponseWrapper = _eckIdClient.ping(_pingRequestWrapper);
-                PingResponse pingReponse = pingResponseWrapper.pingResponse;
-                return pingReponse.systemTime;
-            }
-            catch (NullReferenceException nre)
-            {
-                // Empty response; Service seems to be down
-                System.Diagnostics.Debug.Write(nre.Message);
-            }
-
-            return null;
-        }
-
-        /// <summary>
-        /// Retrieves the current application version of the School ID service.
-        /// </summary>
-        /// <returns>A string containing the version of the School ID service, or an empty string upon error</returns>
-        public string GetEckIDVersion()
+    /// <summary>
+    /// Retrieves the current DateTime of the School ID server
+    /// </summary>
+    /// <returns>Null upon errors, else the DateTime retrieved from the server</returns>
+    public DateTime? GetEckIdDateTime()
+    {           
+        try
         {
-            string applicationVersion = string.Empty;
-
-            try
-            {
-                _pingRequestWrapper.pingRequest = _pingRequest;
-                pingResponse1 pingResponseWrapper = _eckIdClient.ping(_pingRequestWrapper);
-                PingResponse pingReponse = pingResponseWrapper.pingResponse;
-                applicationVersion = pingReponse.applicationVersion;
-            }
-            catch (NullReferenceException nre)
-            {
-                // Empty response; Service seems to be down
-                System.Diagnostics.Debug.Write(nre.Message);
-            }
-
-            return applicationVersion;
+            _pingRequestWrapper.pingRequest = _pingRequest;
+            var pingResponseWrapper = _eckIdClient.ping(_pingRequestWrapper);
+            var pingReponse = pingResponseWrapper.pingResponse;
+            return pingReponse.systemTime;
         }
+        catch (NullReferenceException nre)
+        {
+            // Empty response; Service seems to be down
+            System.Diagnostics.Debug.Write(nre.Message);
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Retrieves the current application version of the School ID service.
+    /// </summary>
+    /// <returns>A string containing the version of the School ID service, or an empty string upon error</returns>
+    public string GetEckIdVersion()
+    {
+        var applicationVersion = string.Empty;
+
+        try
+        {
+            _pingRequestWrapper.pingRequest = _pingRequest;
+            var pingResponseWrapper = _eckIdClient.ping(_pingRequestWrapper);
+            var pingReponse = pingResponseWrapper.pingResponse;
+            applicationVersion = pingReponse.applicationVersion;
+        }
+        catch (NullReferenceException nre)
+        {
+            // Empty response; Service seems to be down
+            System.Diagnostics.Debug.Write(nre.Message);
+        }
+
+        return applicationVersion;
     }
 }

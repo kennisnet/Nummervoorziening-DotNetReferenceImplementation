@@ -16,60 +16,61 @@ limitations under the License.
 */
 #endregion
 
-namespace EckID.Operations
+namespace EckID.Operations;
+
+/// <summary>
+/// This class reflects the RetrieveEckID operation of the Nummervoorziening service
+/// </summary>
+public class RetrieveEckIdOperation
 {
     /// <summary>
-    /// This class reflects the RetrieveEckID operation of the Nummervoorziening service
+    /// The EckID object for communication with the service
     /// </summary>
-    public class RetrieveEckIDOperation
+    private readonly EckIDPortClient _eckIdClient;
+
+    /// <summary>
+    /// The actual Retrieve Eck Id Request object
+    /// </summary>
+    private readonly RetrieveEckIdRequest _retrieveEckIdRequest = new();
+
+    /// <summary>
+    /// The wrapper class containing the request to be sent to the service
+    /// </summary>
+    private readonly retrieveEckIdRequest1 _retrieveEckIdRequestWrapper = new();
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="RetrieveEckIdOperation" /> class with a reference to the SchoolIDClient proxy class
+    /// </summary>
+    /// <param name="eckIdClient">An initialized EckIDPortClient proxy class</param>
+    public RetrieveEckIdOperation(EckIDPortClient eckIdClient)
     {
-        /// <summary>
-        /// The EckID object for communication with the service
-        /// </summary>
-        private readonly EckIDPortClient _eckIdClient;
+        _eckIdClient = eckIdClient;
+    }
 
-        /// <summary>
-        /// The actual Retrieve Eck Id Request object
-        /// </summary>
-        private readonly RetrieveEckIdRequest _retrieveEckIDRequest = new RetrieveEckIdRequest();
-
-        /// <summary>
-        /// The wrapper class containing the request to be send to the service
-        /// </summary>
-        private readonly retrieveEckIdRequest1 _retrieveEckIDRequestWrapper = new retrieveEckIdRequest1();
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="RetrieveEckIDOperation" /> class with a reference to the ShoolIDClient proxy class
-        /// </summary>
-        /// <param name="eckIdClient">An initialized EckIDPortClient proxy class</param>
-        public RetrieveEckIDOperation(EckIDPortClient eckIdClient)
+    /// <summary>
+    /// Provides the parameters as a RetrieveEckIDRequest to the Nummervoorziening service, fetches the RetrieveEckIDResponse and returns the ECK ID.
+    /// </summary>
+    /// <param name="stampseudonym">The Stampseudonym</param>
+    /// <param name="chainGuid">A valid chain id</param>
+    /// <param name="sectorGuid">A valid sector id</param>
+    /// <returns>The generated School ID</returns>
+    public string GetEckId(string stampseudonym, string chainGuid, string sectorGuid)
+    {
+        var stampseudonymWrapped = new Stampseudonym
         {
-            _eckIdClient = eckIdClient;
-        }
+            Value = stampseudonym
+        };
 
-        /// <summary>
-        /// Provides the parameters as a RetrieveEckIDRequest to the Nummervoorziening service, fetches the RetrieveEckIDResponse and returns the ECK ID.
-        /// </summary>
-        /// <param name="stampseudonym">The Stampseudonym</param>
-        /// <param name="chainGuid">A valid chain id</param>
-        /// <param name="sectorGuid">A valid sector id</param>
-        /// <returns>The generated School ID</returns>
-        public string GetEckID(string stampseudonym, string chainGuid, string sectorGuid)
-        {
-            Stampseudonym stampseudonymWrapped = new Stampseudonym();
-            stampseudonymWrapped.Value = stampseudonym;
+        _retrieveEckIdRequest.stampseudonym = stampseudonymWrapped;
+        _retrieveEckIdRequest.chainId = chainGuid;
+        _retrieveEckIdRequest.sectorId = sectorGuid;
+        _retrieveEckIdRequestWrapper.retrieveEckIdRequest = _retrieveEckIdRequest;
 
-            _retrieveEckIDRequest.stampseudonym = stampseudonymWrapped;
-            _retrieveEckIDRequest.chainId = chainGuid;
-            _retrieveEckIDRequest.sectorId = sectorGuid;
-            _retrieveEckIDRequestWrapper.retrieveEckIdRequest = _retrieveEckIDRequest;
+        var retrieveEckIdResponseWrapper = _eckIdClient.retrieveEckId(_retrieveEckIdRequestWrapper);
+        var retrieveEckIdResponse = retrieveEckIdResponseWrapper.retrieveEckIdResponse;
 
-            retrieveEckIdResponse1 retrieveEckIDResponseWrapper = _eckIdClient.retrieveEckId(_retrieveEckIDRequestWrapper);
-            RetrieveEckIdResponse retrieveEckIDResponse = retrieveEckIDResponseWrapper.retrieveEckIdResponse;
+        var eckId = retrieveEckIdResponse.eckId;
 
-            EckId eckId = retrieveEckIDResponse.eckId;
-
-            return eckId.Value;
-        }
+        return eckId.Value;
     }
 }

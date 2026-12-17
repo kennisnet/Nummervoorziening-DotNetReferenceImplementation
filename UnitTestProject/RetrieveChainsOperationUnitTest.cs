@@ -16,26 +16,25 @@ limitations under the License.
 */
 #endregion
 
-namespace UnitTestProject
+namespace UnitTestProject;
+
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+/// <summary>
+/// Demonstrates correct usage of the "Retrieve Chains" operation.
+/// </summary>
+[TestClass]
+public class RetrieveChainsOperationUnitTest : AbstractUnitTest
 {
-    using Microsoft.VisualStudio.TestTools.UnitTesting;
-
     /// <summary>
-    /// Demonstrates correct usage of the "Retrieve Chains" operation.
+    /// Tests that the Nummervoorziening service returns non empty list of active chains.
     /// </summary>
-    [TestClass]
-    public class RetrieveChainsOperationUnitTest : AbstractUnitTest
+    [TestMethod]
+    public void GetChainsTest()
     {
-        /// <summary>
-        /// Tests that the Nummervoorziening service returns non empty list of active chains.
-        /// </summary>
-        [TestMethod]
-        public void GetChainsTest()
-        {
-            Chain[] chains = EckIDServiceUtil.GetChains();
+        var chains = EckIdServiceUtil.GetChains();
 
-            Assert.IsNotNull(chains);
-            Assert.IsTrue(chains.Length > 0);
-        }
+        Assert.IsNotNull(chains);
+        Assert.IsNotEmpty(chains);
     }
 }

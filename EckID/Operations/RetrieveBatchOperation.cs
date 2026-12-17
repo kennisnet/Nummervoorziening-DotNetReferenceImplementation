@@ -16,116 +16,114 @@ limitations under the License.
 */
 #endregion
 
-namespace EckID.Operations
+using System;
+
+namespace EckID.Operations;
+
+using System.ServiceModel;
+using System.Threading;
+
+/// <summary>
+/// This class reflects the Retrieve Batch operation of the Nummervoorziening service
+/// </summary>
+public class RetrieveBatchOperation
 {
-    using System.ServiceModel;
-    using System.ServiceModel.Channels;
-    using System.Threading;
-    using System.Xml;
-    using System.Xml.XPath;
+    /// <summary>
+    /// The EckID object for communication with the service
+    /// </summary>
+    private readonly EckIDPortClient _eckIdClient;
 
     /// <summary>
-    /// This class reflects the Retrieve Batch operation of the Nummervoorziening service
+    /// The actual Retrieve Batch Request object
     /// </summary>
-    public class RetrieveBatchOperation
+    private readonly RetrieveBatchRequest _retrieveBatchRequest = new();
+
+    /// <summary>
+    /// The wrapper class containing the request to be sent to the service
+    /// </summary>
+    private readonly retrieveBatchRequest1 _retrieveBatchRequestWrapper = new();
+
+    /// <summary>
+    /// Amount of times to try to retrieve a batch before failing
+    /// </summary>
+    private const int BatchRetrieveAttemptsCount = 10;
+
+    /// <summary>
+    /// Amount of time in milliseconds to wait before retrying to fetch a batch
+    /// </summary>
+    private const int RetrieveSchoolIdBatchTimeout = 25000;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="RetrieveBatchOperation" /> class with a reference to the ShoolIDClient proxy class
+    /// </summary>
+    /// <param name="eckIdClient">An initialized EckIDPortClient proxy class</param>
+    public RetrieveBatchOperation(EckIDPortClient eckIdClient)
     {
-        /// <summary>
-        /// The EckID object for communication with the service
-        /// </summary>
-        private readonly EckIDPortClient _eckIdClient;
+        _eckIdClient = eckIdClient;
+    }
 
-        /// <summary>
-        /// The actual Retrieve Batch Request object
-        /// </summary>
-        private readonly RetrieveBatchRequest _retrieveBatchRequest = new RetrieveBatchRequest();
-
-        /// <summary>
-        /// The wrapper class containing the request to be send to the service
-        /// </summary>
-        private readonly retrieveBatchRequest1 _retrieveBatchRequestWrapper = new retrieveBatchRequest1();
-
-        /// <summary>
-        /// Amount of times to try to retrieve a batch before failing
-        /// </summary>
-        private const int BatchRetrieveAttemptsCount = 10;
-
-        /// <summary>
-        /// Amount of time in milliseconds to wait before retrying to fetch a batch
-        /// </summary>
-        private const int RetrieveSchoolIdBatchTimeout = 25000;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="RetrieveBatchOperation" /> class with a reference to the ShoolIDClient proxy class
-        /// </summary>
-        /// <param name="eckIdClient">An initialized EckIDPortClient proxy class</param>
-        public RetrieveBatchOperation(EckIDPortClient eckIdClient)
-        {
-            _eckIdClient = eckIdClient;
-        }
-
-        /// <summary>
-        /// Fetches a Batch based with the given identifier. Incorporates cooldown periods as well as possible Faults.
-        /// </summary>
-        /// <param name="batchIdentifier">The identifier of the batch to retrieve</param>
-        /// <returns>A populated EckIDBatch object</returns>
-        public EckIDBatch RetrieveBatch(string batchIdentifier)
-        {
-            EckIDBatch eckIdBatch = new EckIDBatch();
-            _retrieveBatchRequest.batchIdentifier = new BatchIdentifier {Value = batchIdentifier};
-            _retrieveBatchRequestWrapper.retrieveBatchRequest = _retrieveBatchRequest;
+    /// <summary>
+    /// Fetches a Batch based with the given identifier. Incorporates cooldown periods as well as possible Faults.
+    /// </summary>
+    /// <param name="batchIdentifier">The identifier of the batch to retrieve</param>
+    /// <returns>A populated EckIDBatch object</returns>
+    public EckIdBatch RetrieveBatch(string batchIdentifier)
+    {
+        var eckIdBatch = new EckIdBatch();
+        _retrieveBatchRequest.batchIdentifier = new BatchIdentifier {Value = batchIdentifier};
+        _retrieveBatchRequestWrapper.retrieveBatchRequest = _retrieveBatchRequest;
             
-            // Try to retrieve the Batch, retry if it is not ready yet (a FaultException will be thrown)
-            for (int i = 0; i < BatchRetrieveAttemptsCount; i++)
+        // Try to retrieve the Batch, retry if it is not ready yet (a FaultException will be thrown)
+        for (var i = 0; i < BatchRetrieveAttemptsCount; i++)
+        {
+            Thread.Sleep(RetrieveSchoolIdBatchTimeout);
+
+            try
             {
-                Thread.Sleep(RetrieveSchoolIdBatchTimeout);
+                var retrieveBatchResponseWrapper = _eckIdClient.retrieveBatch(_retrieveBatchRequestWrapper);
+                var retrieveBatchResponse = retrieveBatchResponseWrapper.retrieveBatchResponse;
+                var successListed = retrieveBatchResponse.success;
+                var failureListed = retrieveBatchResponse.failed;
 
-                try
+                eckIdBatch.SetSuccessList(successListed);
+                eckIdBatch.SetFailedList(failureListed);
+
+                break;
+            }
+            catch (FaultException fe)
+            {
+                // Exception is thrown, retrieve the responsible actor to verify the cause
+                switch (GetFaultActorFromException(fe))
                 {
-                    retrieveBatchResponse1 retrieveBatchResponseWrapper =
-                        _eckIdClient.retrieveBatch(_retrieveBatchRequestWrapper);
+                    // NotFinishedException & TemporaryBlockedException: Wait for the cooling down period to pass, and try again
+                    case "NotFinishedException":
+                    case "TemporaryBlockedException":
+                        break;
 
-                    RetrieveBatchResponse retrieveBatchResponse =
-                        retrieveBatchResponseWrapper.retrieveBatchResponse;
-
-                    ListedEntitySuccess[] successListed = retrieveBatchResponse.success;
-                    ListedEntityFailure[] failureListed = retrieveBatchResponse.failed;
-
-                    eckIdBatch.SetSuccessList(successListed);
-                    eckIdBatch.SetFailedList(failureListed);
-
-                    break;
-                }
-                catch (FaultException fe)
-                {
-                    // Exception is thrown, retrieve the responsible actor to verify the cause
-                    switch (GetFaultActorFromException(fe))
-                    {
-                        // NotFinishedException & TemporaryBlockedException: Wait for the cooling down period to pass, and try again
-                        case "NotFinishedException":
-                        case "TemporaryBlockedException":
-                            break;
-
-                        // ContentAlreadyRetrievedException & ContentRemovedException: No use in trying again, so break the loop                
-                        case "ContentAlreadyRetrievedException":                            
-                        case "ContentRemovedException":
-                        default:
-                            throw;
-                    }
+                    // ContentAlreadyRetrievedException & ContentRemovedException: No use in trying again, so break the loop                
+                    case "ContentAlreadyRetrievedException":           
+                        Console.WriteLine("Content of the batch was already retrieved.");
+                        throw;
+                    case "ContentRemovedException":
+                        Console.WriteLine("Content of the batch was removed.");
+                        throw;
+                    default:
+                        throw;
                 }
             }
-
-            return eckIdBatch;
         }
 
-        /// <summary>
-        /// Derives the FaultActor from a FaultException
-        /// </summary>
-        /// <param name="fe">A FaultException</param>
-        /// <returns>String containing the Fault Actor</returns>
-        private string GetFaultActorFromException(FaultException fe)
-        {
-            MessageFault fault = fe.CreateMessageFault();
-            return fault.Actor;
-        }
+        return eckIdBatch;
+    }
+
+    /// <summary>
+    /// Derives the FaultActor from a FaultException
+    /// </summary>
+    /// <param name="fe">A FaultException</param>
+    /// <returns>String containing the Fault Actor</returns>
+    private static string GetFaultActorFromException(FaultException fe)
+    {
+        var fault = fe.CreateMessageFault();
+        return fault.Actor;
     }
 }

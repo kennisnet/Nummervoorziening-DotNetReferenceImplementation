@@ -16,45 +16,43 @@ limitations under the License.
 */
 #endregion
 
-namespace UnitTestProject
+namespace UnitTestProject;
+
+using System.ServiceModel;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+/// <summary>
+/// Demonstrates the correct usage of the "Retrieve EckID" operation
+/// </summary>
+[TestClass]
+public class RetrieveStampseudonymOperationUnitTest : AbstractUnitTest
 {
-    using System.ServiceModel;
-    using Microsoft.VisualStudio.TestTools.UnitTesting;
+    /// <summary>
+    /// Tests that Nummervoorziening service throws error on invalid HPgn.
+    /// </summary>
+    [TestMethod]
+    public void GetStampseudoniemInvalidHpgnTest()
+    {
+        Assert.Throws<FaultException>(() => { EckIdServiceUtil.GenerateStampseudonym(InvalidHpgn); });
+    }
+        
+    /// <summary>
+    /// Tests that Nummervoorziening service returns correct Stampseudoniem on valid student parameters.
+    /// </summary>
+    [TestMethod]
+    public void GetStudentStampseudoniemTest()
+    {
+        var retrievedEckId = EckIdServiceUtil.GenerateStampseudonym(ValidStudentHpgn);
+        Assert.AreEqual(ValidStudentStampseudonym, retrievedEckId);
+    }
 
     /// <summary>
-    /// Demonstrates the correct usage of the "Retrieve EckID" operation
+    /// Tests that Nummervoorziening service returns correct Stampseudoniem on valid teacher parameters.
     /// </summary>
-    [TestClass]
-    public class RetrieveStampseudonymOperationUnitTest : AbstractUnitTest
+    [TestMethod]
+    public void GetTeacherStampseudoniemTest()
     {
-        /// <summary>
-        /// Tests that Nummervoorziening service throws error on invalid HPgn.
-        /// </summary>
-        [TestMethod]
-        [ExpectedException(typeof(FaultException))]
-        public void GetStampseudoniemInvalidHpgnTest()
-        {
-            EckIDServiceUtil.GenerateStampseudonym(InvalidHpgn);
-        }
-        
-        /// <summary>
-        /// Tests that Nummervoorziening service returns correct Stampseudoniem on valid student parameters.
-        /// </summary>
-        [TestMethod]
-        public void GetStudentStampseudoniemTest()
-        {
-            string retrievedEckID = EckIDServiceUtil.GenerateStampseudonym(ValidStudentHpgn);
-            Assert.AreEqual(ValidStudentStampseudonym, retrievedEckID);
-        }
-
-        /// <summary>
-        /// Tests that Nummervoorziening service returns correct Stampseudoniem on valid teacher parameters.
-        /// </summary>
-        [TestMethod]
-        public void GetTeacherStampseudoniemTest()
-        {
-            string retrievedEckID = EckIDServiceUtil.GenerateStampseudonym(ValidTeacherHpgn);
-            Assert.AreEqual(ValidTeacherStampseudonym, retrievedEckID);
-        }
+        var retrievedEckId = EckIdServiceUtil.GenerateStampseudonym(ValidTeacherHpgn);
+        Assert.AreEqual(ValidTeacherStampseudonym, retrievedEckId);
     }
 }

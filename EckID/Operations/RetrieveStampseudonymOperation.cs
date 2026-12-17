@@ -16,57 +16,54 @@ limitations under the License.
 */
 #endregion
 
-namespace EckID.Operations
+namespace EckID.Operations;
+
+/// <summary>
+/// This class reflects the RetrieveEckID operation of the Nummervoorziening service
+/// </summary>
+public class RetrieveStampseudonymOperation
 {
     /// <summary>
-    /// This class reflects the RetrieveEckID operation of the Nummervoorziening service
+    /// The EckID object for communication with the service
     /// </summary>
-    public class RetrieveStampseudonymOperation
+    private readonly EckIDPortClient _eckIdClient;
+
+    /// <summary>
+    /// The actual Retrieve Stampseudonym Request object
+    /// </summary>
+    private readonly RetrieveStampseudonymRequest _retrieveStampseudonymRequest = new();
+
+    /// <summary>
+    /// The wrapper class containing the request to be send to the service
+    /// </summary>
+    private readonly retrieveStampseudonymRequest1 _retrieveStampseudonymRequestWrapper = new();
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="RetrieveStampseudonymOperation" /> class with a reference to the ShoolIDClient proxy class
+    /// </summary>
+    /// <param name="eckIdClient">An initialized EckIDPortClient proxy class</param>
+    public RetrieveStampseudonymOperation(EckIDPortClient eckIdClient)
     {
-        /// <summary>
-        /// The EckID object for communication with the service
-        /// </summary>
-        private readonly EckIDPortClient _eckIdClient;
+        _eckIdClient = eckIdClient;
+    }
 
-        /// <summary>
-        /// The actual Retrieve Stampseudonym Request object
-        /// </summary>
-        private readonly RetrieveStampseudonymRequest _retrieveStampseudonymRequest = new RetrieveStampseudonymRequest();
+    /// <summary>
+    /// Provides the parameters as a RetrieveEckIDRequest to the Nummervoorziening service, fetches the RetrieveStampseudonymResponse and returns the Stampseudonym.
+    /// </summary>
+    /// <param name="hpgn">The scrypt hashed PGN</param>
+    /// <returns>The generated Stampseudonym</returns>
+    public string GetStampseudonym(string hpgn)
+    {
+        var hpgnWrapper = new HPgn { Value = hpgn };
 
-        /// <summary>
-        /// The wrapper class containing the request to be send to the service
-        /// </summary>
-        private readonly retrieveStampseudonymRequest1 _retrieveStampseudonymRequestWrapper = new retrieveStampseudonymRequest1();
+        _retrieveStampseudonymRequest.hpgn = hpgnWrapper;
+        _retrieveStampseudonymRequestWrapper.retrieveStampseudonymRequest = _retrieveStampseudonymRequest;
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="RetrieveStampseudonymOperation" /> class with a reference to the ShoolIDClient proxy class
-        /// </summary>
-        /// <param name="eckIdClient">An initialized EckIDPortClient proxy class</param>
-        public RetrieveStampseudonymOperation(EckIDPortClient eckIdClient)
-        {
-            _eckIdClient = eckIdClient;
-        }
+        var retrieveStampseudonymResponseWrapper = _eckIdClient.retrieveStampseudonym(_retrieveStampseudonymRequestWrapper);
 
-        /// <summary>
-        /// Provides the parameters as a RetrieveEckIDRequest to the Nummervoorziening service, fetches the RetrieveStampseudonymResponse and returns the Stampseudonym.
-        /// </summary>
-        /// <param name="hpgn">The scrypt hashed PGN</param>
-        /// <returns>The generated Stampseudonym</returns>
-        public string GetStampseudonym(string hpgn)
-        {
-            HPgn hpgnWrapper = new HPgn { Value = hpgn };
+        var retrieveStampseudonymResponse = retrieveStampseudonymResponseWrapper.retrieveStampseudonymResponse;
+        var stampseudonym = retrieveStampseudonymResponse.stampseudonym;
 
-            _retrieveStampseudonymRequest.hpgn = hpgnWrapper;
-            _retrieveStampseudonymRequestWrapper.retrieveStampseudonymRequest = _retrieveStampseudonymRequest;
-
-            retrieveStampseudonymResponse1 retrieveStampseudonymResponseWrapper =
-                _eckIdClient.retrieveStampseudonym(_retrieveStampseudonymRequestWrapper);
-
-            RetrieveStampseudonymResponse retrieveStampseudonymResponse = retrieveStampseudonymResponseWrapper.retrieveStampseudonymResponse;
-
-            Stampseudonym stampseudonym = retrieveStampseudonymResponse.stampseudonym;
-
-            return stampseudonym.Value;
-        }
+        return stampseudonym.Value;
     }
 }

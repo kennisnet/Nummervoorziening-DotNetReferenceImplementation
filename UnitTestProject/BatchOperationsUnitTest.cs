@@ -16,201 +16,221 @@ limitations under the License.
 */
 #endregion
 
-namespace UnitTestProject
+namespace UnitTestProject;
+
+using System.Collections.Generic;
+using System.ServiceModel;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+/// <summary>
+/// Demonstrates correct usage of the "Retrieve Batch" operation
+/// </summary>
+[TestClass]
+public class BatchOperationsUnitTest : AbstractUnitTest
 {
-    using System.Collections.Generic;
-    using System.ServiceModel;
-    using Microsoft.VisualStudio.TestTools.UnitTesting;
-    using EckID;
+    private const string InvalidBatchIdentifier = "invalid_batch_identifier";
 
     /// <summary>
-    /// Demonstrates correct usage of the "Retrieve Batch" operation
+    /// Tests that Nummervoorziening service correctly retrieves generated School IDs.
     /// </summary>
-    [TestClass]
-    public class BatchOperationsUnitTest : AbstractUnitTest
-    {
-        private string INVALID_BATCH_IDENTIFIER = "invalid_batch_identifier";
-        
-        /// <summary>
-        /// Tests that Nummervoorziening service correctly retrieves generated School IDs.
-        /// </summary>
-        [TestMethod]
-        public void SimpleSubmittingAndRetrievingEckIdBatchTest()
-        {     
-            // Build a valid Stampseudonym batch to submit
-            Dictionary<int, string> listedStampseudonym = new Dictionary<int, string>();
-            listedStampseudonym.Add(1, ValidStudentStampseudonym);
-            listedStampseudonym.Add(2, ValidTeacherStampseudonym);
+    [TestMethod]
+    public void SimpleSubmittingAndRetrievingEckIdBatchTest()
+    {     
+        // Build a valid Stampseudonym batch to submit
+        var listedStampseudonym = new Dictionary<int, string>
+        {
+            { 1, ValidStudentStampseudonym },
+            { 2, ValidTeacherStampseudonym }
+        };
 
-            // Submit the batch, and fetch the identifier
-            string batchIdentifier = EckIDServiceUtil.SubmitEckIdBatch(listedStampseudonym, ValidChainGuid, ValidSectorGuid);
+        // Submit the batch, and fetch the identifier
+        var batchIdentifier = EckIdServiceUtil.SubmitEckIdBatch(listedStampseudonym, ValidChainGuid, ValidSectorGuid);
 
-            // Retrieve the batch
-            EckIDBatch eckIdBatch = EckIDServiceUtil.RetrieveBatch(batchIdentifier);
+        // Retrieve the batch
+        var eckIdBatch = EckIdServiceUtil.RetrieveBatch(batchIdentifier);
             
-            // Test we received two EckIDs in the Success List and compare their contents with the expected values
-            Assert.AreEqual(2, eckIdBatch.GetSuccessList().Count);
-            Assert.AreEqual(ValidStudentEckID, eckIdBatch.GetSuccessList()[1]);
-            Assert.AreEqual(ValidTeacherEckID, eckIdBatch.GetSuccessList()[2]);
-        }
+        // Test we received two EckIDs in the Success List and compare their contents with the expected values
+        Assert.HasCount(2, eckIdBatch.GetSuccessList());
+        Assert.AreEqual(ValidStudentEckId, eckIdBatch.GetSuccessList()[1]);
+        Assert.AreEqual(ValidTeacherEckId, eckIdBatch.GetSuccessList()[2]);
+    }
 
-        /// <summary>
-        /// Tests that Nummervoorziening service correctly retrieves generated stampseudonyms.
-        /// </summary>
-        [TestMethod]
-        public void SimpleSubmittingAndRetrievingStampseudonymBatchTest()
+    /// <summary>
+    /// Tests that Nummervoorziening service correctly retrieves generated stampseudonyms.
+    /// </summary>
+    [TestMethod]
+    public void SimpleSubmittingAndRetrievingStampseudonymBatchTest()
+    {
+        // Build a valid Stampseudonym batch to submit
+        var listedHPgn = new Dictionary<int, string>
         {
-            // Build a valid Stampseudonym batch to submit
-            Dictionary<int, string> listedHPgn = new Dictionary<int, string>();
-            listedHPgn.Add(1, ValidStudentHpgn);
-            listedHPgn.Add(2, ValidTeacherHpgn);
+            { 1, ValidStudentHpgn },
+            { 2, ValidTeacherHpgn }
+        };
 
-            // Submit the batch, and fetch the identifier
-            string batchIdentifier = EckIDServiceUtil.SubmitStampseudonymBatch(listedHPgn);
+        // Submit the batch, and fetch the identifier
+        var batchIdentifier = EckIdServiceUtil.SubmitStampseudonymBatch(listedHPgn);
 
-            // Retrieve the batch
-            EckIDBatch eckIdBatch = EckIDServiceUtil.RetrieveBatch(batchIdentifier);
+        // Retrieve the batch
+        var eckIdBatch = EckIdServiceUtil.RetrieveBatch(batchIdentifier);
 
-            // Test we received two stampseudonyms in the Success List and compare their contents with the expected values
-            Assert.AreEqual(2, eckIdBatch.GetSuccessList().Count);
-            Assert.AreEqual(ValidStudentStampseudonym, eckIdBatch.GetSuccessList()[1]);
-            Assert.AreEqual(ValidTeacherStampseudonym, eckIdBatch.GetSuccessList()[2]);
-        }
+        // Test we received two stampseudonyms in the Success List and compare their contents with the expected values
+        Assert.HasCount(2, eckIdBatch.GetSuccessList());
+        Assert.AreEqual(ValidStudentStampseudonym, eckIdBatch.GetSuccessList()[1]);
+        Assert.AreEqual(ValidTeacherStampseudonym, eckIdBatch.GetSuccessList()[2]);
+    }
 
-        /// <summary>
-        /// Tests that Nummervoorziening service correctly retrieves failed items.
-        /// </summary>
-        [TestMethod]
-        public void RetrievingBatchWithFailedItemsTest()
+    /// <summary>
+    /// Tests that Nummervoorziening service correctly retrieves failed items.
+    /// </summary>
+    [TestMethod]
+    public void RetrievingBatchWithFailedItemsTest()
+    {
+        // Build a valid Stampseudonym batch to submit
+        var listedStampseudonym = new Dictionary<int, string>
         {
-            // Build a valid Stampseudonym batch to submit
-            Dictionary<int, string> listedStampseudonym = new Dictionary<int, string>();
-            listedStampseudonym.Add(1, InvalidStampseudonym);
-            listedStampseudonym.Add(2, InvalidStampseudonym);
+            { 1, InvalidStampseudonym },
+            { 2, InvalidStampseudonym }
+        };
 
-            // Submit the batch, and fetch the identifier
-            string batchIdentifier = EckIDServiceUtil.SubmitEckIdBatch(listedStampseudonym, ValidChainGuid, ValidSectorGuid);
+        // Submit the batch, and fetch the identifier
+        var batchIdentifier = EckIdServiceUtil.SubmitEckIdBatch(listedStampseudonym, ValidChainGuid, ValidSectorGuid);
 
-            // Retrieve the batch
-            EckIDBatch eckIdBatch = EckIDServiceUtil.RetrieveBatch(batchIdentifier);
+        // Retrieve the batch
+        var eckIdBatch = EckIdServiceUtil.RetrieveBatch(batchIdentifier);
 
-            // Test we received two EckIDs in the Failure List and make sure the error message is not null
-            Assert.AreEqual(2, eckIdBatch.GetFailedList().Count);
-            Assert.IsNotNull(eckIdBatch.GetFailedList()[1]);
-            Assert.IsNotNull(eckIdBatch.GetFailedList()[2]);
-            Assert.IsTrue(eckIdBatch.GetSuccessList().Count == 0);
-        }
+        // Test we received two EckIDs in the Failure List and make sure the error message is not null
+        Assert.HasCount(2, eckIdBatch.GetFailedList());
+        Assert.IsNotNull(eckIdBatch.GetFailedList()[1]);
+        Assert.IsNotNull(eckIdBatch.GetFailedList()[2]);
+        Assert.IsEmpty(eckIdBatch.GetSuccessList());
+    }
 
-        /// <summary>
-        /// Tests that Nummervoorziening service correctly retrieves combination of
-        /// processed and failed School IDs.
-        /// </summary>
-        [TestMethod]
-        public void RetrievingEckIdBatchWithFailedAndProcessedValues()
+    /// <summary>
+    /// Tests that Nummervoorziening service correctly retrieves combination of
+    /// processed and failed School IDs.
+    /// </summary>
+    [TestMethod]
+    public void RetrievingEckIdBatchWithFailedAndProcessedValues()
+    {
+        // Build a valid Stampseudonym batch to submit
+        var listedStampseudonym = new Dictionary<int, string>
         {
-            // Build a valid Stampseudonym batch to submit
-            Dictionary<int, string> listedStampseudonym = new Dictionary<int, string>();
-            listedStampseudonym.Add(1, ValidStudentStampseudonym);
-            listedStampseudonym.Add(2, InvalidStampseudonym);
+            { 1, ValidStudentStampseudonym },
+            { 2, InvalidStampseudonym }
+        };
 
-            // Submit the batch, and fetch the identifier
-            string batchIdentifier = EckIDServiceUtil.SubmitEckIdBatch(listedStampseudonym, ValidChainGuid, ValidSectorGuid);
+        // Submit the batch, and fetch the identifier
+        var batchIdentifier = EckIdServiceUtil.SubmitEckIdBatch(listedStampseudonym, ValidChainGuid, ValidSectorGuid);
 
-            // Retrieve the batch
-            EckIDBatch eckIdBatch = EckIDServiceUtil.RetrieveBatch(batchIdentifier);
+        // Retrieve the batch
+        var eckIdBatch = EckIdServiceUtil.RetrieveBatch(batchIdentifier);
 
-            // Test we received two EckIDs, one in the Success List and one in the Failure List, 
-            // and compare their contents with the expected values. Note that for retrieval from the appropriate Dictionaries
-            // the original index is used as key.
-            Assert.AreEqual(1, eckIdBatch.GetSuccessList().Count);
-            Assert.AreEqual(1, eckIdBatch.GetFailedList().Count);
-            Assert.AreEqual(ValidStudentEckID, eckIdBatch.GetSuccessList()[1]);
-            Assert.IsNotNull(eckIdBatch.GetFailedList()[2]);
-        }
+        // Test we received two EckIDs, one in the Success List and one in the Failure List, 
+        // and compare their contents with the expected values. Note that for retrieval from the appropriate Dictionaries
+        // the original index is used as key.
+        Assert.HasCount(1, eckIdBatch.GetSuccessList());
+        Assert.HasCount(1, eckIdBatch.GetFailedList());
+        Assert.AreEqual(ValidStudentEckId, eckIdBatch.GetSuccessList()[1]);
+        Assert.IsNotNull(eckIdBatch.GetFailedList()[2]);
+    }
 
-        /// <summary>
-        /// Tests that Nummervoorziening service correctly retrieves combination of
-        /// processed and failed stampseudonyms.
-        /// </summary>
-        [TestMethod]
-        public void RetrievingStampseudonymBatchWithFailedAndProcessedValues()
+    /// <summary>
+    /// Tests that Nummervoorziening service correctly retrieves combination of
+    /// processed and failed stampseudonyms.
+    /// </summary>
+    [TestMethod]
+    public void RetrievingStampseudonymBatchWithFailedAndProcessedValues()
+    {
+        // Build a valid Stampseudonym batch to submit
+        var listedHPgn = new Dictionary<int, string>
         {
-            // Build a valid Stampseudonym batch to submit
-            Dictionary<int, string> listedHPgn = new Dictionary<int, string>();
-            listedHPgn.Add(1, ValidStudentHpgn);
-            listedHPgn.Add(2, InvalidHpgn);
+            { 1, ValidStudentHpgn },
+            { 2, InvalidHpgn }
+        };
 
-            // Submit the batch, and fetch the identifier
-            string batchIdentifier = EckIDServiceUtil.SubmitStampseudonymBatch(listedHPgn);
+        // Submit the batch, and fetch the identifier
+        var batchIdentifier = EckIdServiceUtil.SubmitStampseudonymBatch(listedHPgn);
 
-            // Retrieve the batch
-            EckIDBatch eckIdBatch = EckIDServiceUtil.RetrieveBatch(batchIdentifier);
+        // Retrieve the batch
+        var eckIdBatch = EckIdServiceUtil.RetrieveBatch(batchIdentifier);
 
-            // Test we received two stampseudonyms, one in the Success List and one in the Failure List, 
-            // and compare their contents with the expected values. Note that for retrieval from the appropriate Dictionaries
-            // the original index is used as key.
-            Assert.AreEqual(1, eckIdBatch.GetSuccessList().Count);
-            Assert.AreEqual(1, eckIdBatch.GetFailedList().Count);
-            Assert.AreEqual(ValidStudentStampseudonym, eckIdBatch.GetSuccessList()[1]);
-            Assert.IsNotNull(eckIdBatch.GetFailedList()[2]);
-        }
+        // Test we received two stampseudonyms, one in the Success List and one in the Failure List, 
+        // and compare their contents with the expected values. Note that for retrieval from the appropriate Dictionaries
+        // the original index is used as key.
+        Assert.HasCount(1, eckIdBatch.GetSuccessList());
+        Assert.HasCount(1, eckIdBatch.GetFailedList());
+        Assert.AreEqual(ValidStudentStampseudonym, eckIdBatch.GetSuccessList()[1]);
+        Assert.IsNotNull(eckIdBatch.GetFailedList()[2]);
+    }
 
-        /// <summary>
-        /// Tests that Nummervoorziening service throws error on retrieving School ID batch content two times. A second retrieval of a 
-        /// batch is not allowed.
-        /// </summary>
-        [TestMethod]
-        [ExpectedException(typeof(FaultException))]
-        public void RetrieveEckIdBatchTwoTimesTest()
-        {   
-            // Build a valid Stampseudonym batch to submit
-            Dictionary<int, string> listedStampseudonym = new Dictionary<int, string>();
-            listedStampseudonym.Add(1, ValidStudentStampseudonym);
-            listedStampseudonym.Add(2, ValidTeacherStampseudonym);
+    /// <summary>
+    /// Tests that Nummervoorziening service throws error on retrieving School ID batch content two times. A second retrieval of a 
+    /// batch is not allowed.
+    /// </summary>
+    [TestMethod]
+    public void RetrieveEckIdBatchTwoTimesTest()
+    {
+        
+        // Build a valid Stampseudonym batch to submit
+        var listedStampseudonym = new Dictionary<int, string>
+        {
+            { 1, ValidStudentStampseudonym },
+            { 2, ValidTeacherStampseudonym }
+        };
 
-            // Submit the batch, and fetch the identifier
-            string batchIdentifier = EckIDServiceUtil.SubmitEckIdBatch(listedStampseudonym, ValidChainGuid, ValidSectorGuid);
+        // Submit the batch, and fetch the identifier
+        var batchIdentifier =
+            EckIdServiceUtil.SubmitEckIdBatch(listedStampseudonym, ValidChainGuid, ValidSectorGuid);
 
-            // Retrieve the batch
-            EckIDBatch eckIdBatch = EckIDServiceUtil.RetrieveBatch(batchIdentifier);
-            Assert.AreEqual(2, eckIdBatch.GetSuccessList().Count);
-
+        // Retrieve the batch
+        var eckIdBatch = EckIdServiceUtil.RetrieveBatch(batchIdentifier);
+        Assert.HasCount(2, eckIdBatch.GetSuccessList());
+        
+        Assert.Throws<FaultException>(() =>
+        {
             // Retrieve the batch a second time
-            EckIDServiceUtil.RetrieveBatch(batchIdentifier);
-        }
+            EckIdServiceUtil.RetrieveBatch(batchIdentifier);
+        });
+    }
 
-        /// <summary>
-        /// Tests that Nummervoorziening service throws error on retrieving stampseudonym batch content two times. A second retrieval of a 
-        /// batch is not allowed.
-        /// </summary>
-        [TestMethod]
-        [ExpectedException(typeof(FaultException))]
-        public void RetrieveStampseudonymBatchTwoTimesTest()
+    /// <summary>
+    /// Tests that Nummervoorziening service throws error on retrieving stampseudonym batch content two times. A second retrieval of a 
+    /// batch is not allowed.
+    /// </summary>
+    [TestMethod]
+    public void RetrieveStampseudonymBatchTwoTimesTest()
+    {
+        // Build a valid Stampseudonym batch to submit
+        var listedHPgn = new Dictionary<int, string>
         {
-            // Build a valid Stampseudonym batch to submit
-            Dictionary<int, string> listedHPgn = new Dictionary<int, string>();
-            listedHPgn.Add(1, ValidStudentHpgn);
-            listedHPgn.Add(2, ValidTeacherHpgn);
+            { 1, ValidStudentHpgn },
+            { 2, ValidTeacherHpgn }
+        };
+            
+        // Submit the batch, and fetch the identifier
+        var batchIdentifier = EckIdServiceUtil.SubmitStampseudonymBatch(listedHPgn);
 
-            // Submit the batch, and fetch the identifier
-            string batchIdentifier = EckIDServiceUtil.SubmitStampseudonymBatch(listedHPgn);
-
-            // Retrieve the batch
-            EckIDBatch eckIdBatch = EckIDServiceUtil.RetrieveBatch(batchIdentifier);
-            Assert.AreEqual(2, eckIdBatch.GetSuccessList().Count);
-
+        // Retrieve the batch
+        var eckIdBatch = EckIdServiceUtil.RetrieveBatch(batchIdentifier);
+        Assert.HasCount(2, eckIdBatch.GetSuccessList());
+            
+        Assert.Throws<FaultException>(() =>
+        {
             // Retrieve the batch a second time
-            EckIDServiceUtil.RetrieveBatch(batchIdentifier);
-        }
+            EckIdServiceUtil.RetrieveBatch(batchIdentifier);
+        });
+    }
 
-        /// <summary>
-        /// Tests that Nummervoorziening service throws error on retrieving batches with invalid identifiers.
-        /// </summary>
-        [TestMethod]
-        [ExpectedException(typeof(FaultException))]
-        public void RetrieveBatchWithInvalidIdentifier()
-        {            
-            EckIDServiceUtil.RetrieveBatch(INVALID_BATCH_IDENTIFIER);
-        }
+    /// <summary>
+    /// Tests that Nummervoorziening service throws error on retrieving batches with invalid identifiers.
+    /// </summary>
+    [TestMethod]
+    public void RetrieveBatchWithInvalidIdentifier()
+    {
+        Assert.Throws<FaultException>(() =>
+        {
+            EckIdServiceUtil.RetrieveBatch(InvalidBatchIdentifier);
+        });
     }
 }

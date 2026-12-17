@@ -18,73 +18,55 @@ limitations under the License.
 
 using EckID.SCrypter;
 
-namespace UnitTestProject
+namespace UnitTestProject;
+
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using EckID;
+
+/// <summary>
+/// Class to instantiate the unit tests
+/// </summary>
+public abstract class AbstractUnitTest
 {
-    using Microsoft.VisualStudio.TestTools.UnitTesting;
-    using EckID;
+    /// <summary>
+    /// Object to store the proxy class which is used to communicate with the Nummervoorziening service
+    /// </summary>
+    protected EckIdServiceUtil EckIdServiceUtil { get; private set; }
+
+    protected const string ValidStudentPgn = "063138219";
+
+    protected const string ValidTeacherPgn = "20DP teacher@school.com";
+
+    protected static readonly string ValidStudentHpgn = ScryptUtil.GenerateHexHash(ValidStudentPgn);
+
+    protected static readonly string ValidTeacherHpgn = ScryptUtil.GenerateHexHash(ValidTeacherPgn);
+
+    protected const string ValidChainGuid = "http://purl.edustandaard.nl/begrippenkader/e7ec7d3c-c235-4513-bfb6-e54e66854795";
+
+    protected const string ValidSectorGuid = "http://purl.edustandaard.nl/begrippenkader/512e4729-03a4-43a2-95ba-758071d1b725";
+
+    protected const string ValidStudentStampseudonym = "https://ketenid.nl/sppilot/d0f58d6544562db32383d9fbd7e7d1c6857f9eb8fdaf43db9ac4fac8f3c6897cc6149985fe4a7b91b9be09a11c65b6bfd4d900357b0c96336b5521aaee261cf7";
+
+    protected const string ValidTeacherStampseudonym = "https://ketenid.nl/sppilot/e16ce3e75ee460e371972bb5b9f0ffee4e6bbdb0d3e0f059f7bf09592a70bb0a5cacf228ca8f1b855f280202c53cf8637c4a911d63969580aaae11ac72a33da4";
+
+    protected const string ValidStudentEckId = "https://ketenid.nl/pilot/5889fc51565c5488833c42cb2b724c67107bb250be8ed99c881c89632adc37b05dd197ee95af1c75be47cb7f9a593ad9ddb2e1f25d2e52c90dbb8dcae4515763";
+
+    protected const string ValidTeacherEckId = "https://ketenid.nl/pilot/79163b48538cea31249879c2362df75f830b2723fe199fbf11a7881dfc1cd33200705cb195f6997c0a2dd150f9915cfe6f869e8df2513536ffe303088414b1ac";
+
+    protected static readonly string InvalidStampseudonym = string.Empty;
+
+    protected static readonly string InvalidHpgn = string.Empty;
+
+    protected const string InvalidChainGuid = "invalidchainguid";
+
+    protected const string InvalidSectorGuid = "invalidsectorguid";
 
     /// <summary>
-    /// Class to instantiate the unit tests
+    /// Setups Service Util for working with Nummervoorziening service.
     /// </summary>
-    [TestClass]
-    public abstract class AbstractUnitTest
+    [TestInitialize]
+    public void InitializeEckIdPortClient()
     {
-        /// <summary>
-        /// Object to store the proxy class which is used to communicate with the Nummervoorziening service
-        /// </summary>
-        protected EckIDServiceUtil EckIDServiceUtil;
-
-        protected static readonly string ValidStudentPgn = "063138219";
-
-        protected static readonly string ValidTeacherPgn = "20DP teacher@school.com";
-
-        protected static string ValidStudentHpgn;
-
-        protected static string ValidTeacherHpgn;
-
-        protected static readonly string ValidChainGuid =
-        "http://purl.edustandaard.nl/begrippenkader/e7ec7d3c-c235-4513-bfb6-e54e66854795";
-
-        protected static readonly string ValidSectorGuid =
-        "http://purl.edustandaard.nl/begrippenkader/512e4729-03a4-43a2-95ba-758071d1b725";
-
-        protected static readonly string ValidStudentStampseudonym = "https://ketenid.nl/sppilot/d0f58d6544562db32383d9fb" +
-        "d7e7d1c6857f9eb8fdaf43db9ac4fac8f3c6897cc6149985fe4a7b91b9be09a11c65b6bfd4d900357b0c96336b5521aaee261cf7";
-
-        protected static readonly string ValidTeacherStampseudonym = "https://ketenid.nl/sppilot/e16ce3e75ee460e371972bb5" +
-        "b9f0ffee4e6bbdb0d3e0f059f7bf09592a70bb0a5cacf228ca8f1b855f280202c53cf8637c4a911d63969580aaae11ac72a33da4";
-
-        protected static readonly string ValidStudentEckID = "https://ketenid.nl/pilot/5889fc51565c5488833c42cb2b724c671" +
-        "07bb250be8ed99c881c89632adc37b05dd197ee95af1c75be47cb7f9a593ad9ddb2e1f25d2e52c90dbb8dcae4515763";
-
-        protected static readonly string ValidTeacherEckID = "https://ketenid.nl/pilot/79163b48538cea31249879c2362df75f8" +
-        "30b2723fe199fbf11a7881dfc1cd33200705cb195f6997c0a2dd150f9915cfe6f869e8df2513536ffe303088414b1ac";
-
-        protected static readonly string InvalidStampseudonym = string.Empty;
-
-        protected static readonly string InvalidHpgn = string.Empty;
-
-        protected static readonly string InvalidChainGuid = "invalidchainguid";
-
-        protected static readonly string InvalidSectorGuid = "invalidsectorguid";
-
-        protected AbstractUnitTest()
-        {
-            ScryptUtil scryptUtil = new ScryptUtil();
-            ValidStudentHpgn = scryptUtil.GenerateHexHash(ValidStudentPgn);
-            ValidTeacherHpgn = scryptUtil.GenerateHexHash(ValidTeacherPgn);
-        }
-
-        /// <summary>
-        /// Setups Service Util for working with Nummervoorziening service and disables SSL check (for now).
-        /// </summary>
-        [TestInitialize]
-        public void InitializeEckIDPortClientAndDisableSsl()
-        {
-            // Disable SSL checks for now
-            System.Net.ServicePointManager.ServerCertificateValidationCallback = (sender, certificate, chain, sslPolicyErrors) => true;
-
-            EckIDServiceUtil = EckIDServiceUtil.Instance;
-        }
+        EckIdServiceUtil = EckIdServiceUtil.Instance;
     }
 }

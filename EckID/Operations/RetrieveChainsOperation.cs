@@ -16,46 +16,45 @@ limitations under the License.
 */
 #endregion
 
-namespace EckID.Operations
+namespace EckID.Operations;
+
+/// <summary>
+/// This class reflects the RetrieveChains operation of the Nummervoorziening service
+/// </summary>
+public class RetrieveChainsOperation
 {
     /// <summary>
-    /// This class reflects the RetrieveChains operation of the Nummervoorziening service
+    /// The EckID object for communication with the service
     /// </summary>
-    public class RetrieveChainsOperation
+    private readonly EckIDPortClient _eckIdClient;
+
+    /// <summary>
+    /// The actual Retrieve Chains Request object
+    /// </summary>
+    private readonly RetrieveChainsRequest _retrieveChainsRequest = new();
+
+    /// <summary>
+    /// The wrapper class containing the request to be send to the service
+    /// </summary>
+    private readonly retrieveChainsRequest1 _retrieveChainsRequestWrapper = new();
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="RetrieveChainsOperation" /> class with a reference to the ShoolIDClient proxy class
+    /// </summary>
+    /// <param name="eckIdClient">An initialized EckIDPortClient proxy class</param>
+    public RetrieveChainsOperation(EckIDPortClient eckIdClient)
     {
-        /// <summary>
-        /// The EckID object for communication with the service
-        /// </summary>
-        private readonly EckIDPortClient _eckIdClient;
+        _eckIdClient = eckIdClient;
+    }
 
-        /// <summary>
-        /// The actual Retrieve Chains Request object
-        /// </summary>
-        private readonly RetrieveChainsRequest _retrieveChainsRequest = new RetrieveChainsRequest();
-
-        /// <summary>
-        /// The wrapper class containing the request to be send to the service
-        /// </summary>
-        private readonly retrieveChainsRequest1 _retrieveChainsRequestWrapper = new retrieveChainsRequest1();
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="RetrieveChainsOperation" /> class with a reference to the ShoolIDClient proxy class
-        /// </summary>
-        /// <param name="eckIdClient">An initialized EckIDPortClient proxy class</param>
-        public RetrieveChainsOperation(EckIDPortClient eckIdClient)
-        {
-            _eckIdClient = eckIdClient;
-        }
-
-        /// <summary>
-        /// Sets up a RetrieveChain request, sends it through the provided School ID Client proxy class, retrieves the RetrieveChainsResponse and returns the provided Chain[].
-        /// </summary>
-        /// <returns>Chain[] containing active chains</returns>
-        public Chain[] GetChains()
-        {
-            _retrieveChainsRequestWrapper.retrieveChainsRequest = _retrieveChainsRequest;
-            retrieveChainsResponse retrieveChainsReponseWrapper = _eckIdClient.retrieveChains(_retrieveChainsRequestWrapper);
-            return retrieveChainsReponseWrapper.retrieveChainsResponse1;
-        }
+    /// <summary>
+    /// Sets up a RetrieveChain request, sends it through the provided School ID Client proxy class, retrieves the RetrieveChainsResponse and returns the provided Chain[].
+    /// </summary>
+    /// <returns>Chain[] containing active chains</returns>
+    public Chain[] GetChains()
+    {
+        _retrieveChainsRequestWrapper.retrieveChainsRequest = _retrieveChainsRequest;
+        var retrieveChainsReponseWrapper = _eckIdClient.retrieveChains(_retrieveChainsRequestWrapper);
+        return retrieveChainsReponseWrapper.retrieveChainsResponse1;
     }
 }

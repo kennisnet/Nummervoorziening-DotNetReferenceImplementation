@@ -18,46 +18,42 @@ limitations under the License.
 
 using EckID.SCrypter;
 
-namespace UnitTestProject
+namespace UnitTestProject;
+
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+/// <summary>
+/// Demonstrates correct usage of the ScryptUtil class.
+/// </summary>
+[TestClass]
+public class ScryptUtilUnitTest : AbstractUnitTest
 {
-    using Microsoft.VisualStudio.TestTools.UnitTesting;
+    /// <summary>
+    /// Tests that generated scrypt hash in hexadecimal notation is correct.
+    /// </summary>
+    [TestMethod]
+    public void GenerateStudentHexHashTest()
+    {
+        const string expectedValue = "9735dfd2235eaeb5f0300886bcc99c82ffc1d6420c4e0bde8de7218def2135fa";
+        Assert.AreEqual(expectedValue, ScryptUtil.GenerateHexHash(ValidStudentPgn));
+    }
 
     /// <summary>
-    /// Demonstrates correct usage of the ScryptUtil class.
+    /// Tests that generated scrypt hash in hexadecimal notation is correct.
     /// </summary>
-    [TestClass]
-    public class ScryptUtilUnitTest : AbstractUnitTest
+    [TestMethod]
+    public void GenerateTeacherHexHashTest()
     {
-        /// <summary>
-        /// Tests that generated scrypt hash in hexadecimal notation is correct.
-        /// </summary>
-        [TestMethod]
-        public void GenerateStudentHexHashTest()
-        {
-            string expectedValue = "9735dfd2235eaeb5f0300886bcc99c82ffc1d6420c4e0bde8de7218def2135fa";
-            ScryptUtil scryptUtil = new ScryptUtil();
-            Assert.AreEqual(expectedValue, scryptUtil.GenerateHexHash(ValidStudentPgn));
-        }
+        const string expectedValue = "0b870ff044775ef0360655c40d5b284b7e3ae2b72207a6894794d787eb019e60";
+        Assert.AreEqual(expectedValue, ScryptUtil.GenerateHexHash(ValidTeacherPgn));
+    }
 
-        /// <summary>
-        /// Tests that generated scrypt hash in hexadecimal notation is correct.
-        /// </summary>
-        [TestMethod]
-        public void GenerateTeacherHexHashTest()
-        {
-            string expectedValue = "0b870ff044775ef0360655c40d5b284b7e3ae2b72207a6894794d787eb019e60";
-            ScryptUtil scryptUtil = new ScryptUtil();
-            Assert.AreEqual(expectedValue, scryptUtil.GenerateHexHash(ValidTeacherPgn));
-        }
-
-        /// <summary>
-        /// Tests if input is lower-cased internally.
-        /// </summary>
-        [TestMethod]
-        public void IsInputLowerCasedTest()
-        {
-            ScryptUtil scryptUtil = new ScryptUtil();
-            Assert.AreEqual(scryptUtil.GenerateHexHash("INPUT"), scryptUtil.GenerateHexHash("input"));
-        }
+    /// <summary>
+    /// Tests if input is lower-cased internally.
+    /// </summary>
+    [TestMethod]
+    public void IsInputLowerCasedTest()
+    {
+        Assert.AreEqual(ScryptUtil.GenerateHexHash("INPUT"), ScryptUtil.GenerateHexHash("input"));
     }
 }

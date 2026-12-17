@@ -16,15 +16,14 @@ limitations under the License.
 */
 #endregion
 
-namespace EckID.SCrypter
+namespace EckID.SCrypter;
+
+internal static class Constants
 {
-    static class Constants
-    {
-        public static readonly string SALT = "rktYml0MIp9TC9u6Ny6uqw==";
-        public static readonly int N = 131072;
-        public static readonly int r = 8;
-        public static readonly int p = 4;
-        public static readonly int? MAX_THREADS = null;
-        public static readonly int DERIVED_KEY_LENGTH = 32;
-    }
+    public const string Salt = "rktYml0MIp9TC9u6Ny6uqw==";
+    public const int N = 131072;
+    public const int R = 8;
+    public const int P = 4;
+    public static readonly int? MaxThreads = null;
+    public const int DerivedKeyLength = 32;
 }

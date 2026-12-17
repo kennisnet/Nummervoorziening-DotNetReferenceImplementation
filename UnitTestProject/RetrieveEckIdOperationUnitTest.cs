@@ -16,87 +16,92 @@ limitations under the License.
 */
 #endregion
 
-namespace UnitTestProject
+namespace UnitTestProject;
+
+using System.ServiceModel;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+/// <summary>
+/// Demonstrates the correct usage of the "Retrieve EckID" operation
+/// </summary>
+[TestClass]
+public class RetrieveEckIdOperationUnitTest : AbstractUnitTest
 {
-    using System.ServiceModel;
-    using Microsoft.VisualStudio.TestTools.UnitTesting;
+    /// <summary>
+    /// Tests that Nummervoorziening service throws error on invalid HPgn.
+    /// </summary>
+    [TestMethod]
+    public void GetEckIdInvalidStampseudonymTest()
+    {
+        Assert.Throws<FaultException>(() =>
+        {
+            EckIdServiceUtil.GenerateEckId(InvalidStampseudonym, ValidChainGuid, ValidSectorGuid);
+        });
+    }
 
     /// <summary>
-    /// Demonstrates the correct usage of the "Retrieve EckID" operation
+    /// Tests that Nummervoorziening service throws error on invalid Chain Guid.
     /// </summary>
-    [TestClass]
-    public class RetrieveEckIdOperationUnitTest : AbstractUnitTest
+    [TestMethod]
+    public void GetEckIdInvalidChainTest()
     {
-        /// <summary>
-        /// Tests that Nummervoorziening service throws error on invalid HPgn.
-        /// </summary>
-        [TestMethod]
-        [ExpectedException(typeof(FaultException))]
-        public void GetEckIdInvalidStampseudonymTest()
+        Assert.Throws<FaultException>(() =>
         {
-            EckIDServiceUtil.GenerateEckId(InvalidStampseudonym, ValidChainGuid, ValidSectorGuid);
-        }
+            EckIdServiceUtil.GenerateEckId(ValidStudentStampseudonym, InvalidChainGuid, ValidSectorGuid);
+        });
+    }
 
-        /// <summary>
-        /// Tests that Nummervoorziening service throws error on invalid Chain Guid.
-        /// </summary>
-        [TestMethod]
-        [ExpectedException(typeof(FaultException))]
-        public void GetEckIdInvalidChainTest()
+    /// <summary>
+    /// Tests that Nummervoorziening service throws error on invalid Sector Guid.
+    /// </summary>
+    [TestMethod]
+    public void GetEckIdInvalidSectorTest()
+    {
+        Assert.Throws<FaultException>(() =>
         {
-            EckIDServiceUtil.GenerateEckId(ValidStudentStampseudonym, InvalidChainGuid, ValidSectorGuid);
-        }
+            EckIdServiceUtil.GenerateEckId(ValidStudentStampseudonym, ValidChainGuid, InvalidSectorGuid);
+        });
+    }
 
-        /// <summary>
-        /// Tests that Nummervoorziening service throws error on invalid Sector Guid.
-        /// </summary>
-        [TestMethod]
-        [ExpectedException(typeof(FaultException))]
-        public void GetEckIdInvalidSectorTest()
-        {
-            EckIDServiceUtil.GenerateEckId(ValidStudentStampseudonym, ValidChainGuid, InvalidSectorGuid);
-        }
-
-        /// <summary>
-        /// Tests that Nummervoorziening service returns correct EckID on valid student parameters.
-        /// </summary>
-        [TestMethod]
-        public void GetStudentEckIdTest()
-        {
-            string retrievedEckId = EckIDServiceUtil.GenerateEckId(ValidStudentStampseudonym, ValidChainGuid, ValidSectorGuid);
-            Assert.AreEqual(ValidStudentEckID, retrievedEckId);
-        }
+    /// <summary>
+    /// Tests that Nummervoorziening service returns correct EckID on valid student parameters.
+    /// </summary>
+    [TestMethod]
+    public void GetStudentEckIdTest()
+    {
+        var retrievedEckId = EckIdServiceUtil.GenerateEckId(ValidStudentStampseudonym, ValidChainGuid, ValidSectorGuid);
+        Assert.AreEqual(ValidStudentEckId, retrievedEckId);
+    }
         
-        /// <summary>
-        /// Tests that Nummervoorziening service returns correct EckID on valid teacher parameters.
-        /// </summary>
-        [TestMethod]
-        public void GetTeacherEckIdTest()
-        {
-            string retrievedEckId = EckIDServiceUtil.GenerateEckId(ValidTeacherStampseudonym, ValidChainGuid, ValidSectorGuid);
-            Assert.AreEqual(ValidTeacherEckID, retrievedEckId);
-        }
+    /// <summary>
+    /// Tests that Nummervoorziening service returns correct EckID on valid teacher parameters.
+    /// </summary>
+    [TestMethod]
+    public void GetTeacherEckIdTest()
+    {
+        var retrievedEckId = EckIdServiceUtil.GenerateEckId(ValidTeacherStampseudonym, ValidChainGuid, ValidSectorGuid);
+        Assert.AreEqual(ValidTeacherEckId, retrievedEckId);
+    }
 
-        /// <summary>
-        /// Tests that Nummervoorziening service returns correct EckID on valid teacher parameters that based on output of GenerateStampseudonym service.
-        /// </summary>
-        [TestMethod]
-        public void GetStudentEckIdAfterRetrieveStampseudonymTest()
-        {
-            string stampseudonym = EckIDServiceUtil.GenerateStampseudonym(ValidStudentHpgn);  
-            string retrievedEckId = EckIDServiceUtil.GenerateEckId(stampseudonym, ValidChainGuid, ValidSectorGuid);
-            Assert.AreEqual(ValidStudentEckID, retrievedEckId);
-        }
+    /// <summary>
+    /// Tests that Nummervoorziening service returns correct EckID on valid teacher parameters that based on output of GenerateStampseudonym service.
+    /// </summary>
+    [TestMethod]
+    public void GetStudentEckIdAfterRetrieveStampseudonymTest()
+    {
+        var stampseudonym = EckIdServiceUtil.GenerateStampseudonym(ValidStudentHpgn);  
+        var retrievedEckId = EckIdServiceUtil.GenerateEckId(stampseudonym, ValidChainGuid, ValidSectorGuid);
+        Assert.AreEqual(ValidStudentEckId, retrievedEckId);
+    }
 
-        /// <summary>
-        /// Tests that Nummervoorziening service returns correct EckID on valid student parameters that based on output of GenerateStampseudonym service.
-        /// </summary>
-        [TestMethod]
-        public void GetTeacherEckIdAfterRetrieveStampseudonymTest()
-        {
-            string stampseudonym = EckIDServiceUtil.GenerateStampseudonym(ValidTeacherHpgn);
-            string retrievedEckId = EckIDServiceUtil.GenerateEckId(stampseudonym, ValidChainGuid, ValidSectorGuid);
-            Assert.AreEqual(ValidTeacherEckID, retrievedEckId);
-        }
+    /// <summary>
+    /// Tests that Nummervoorziening service returns correct EckID on valid student parameters that based on output of GenerateStampseudonym service.
+    /// </summary>
+    [TestMethod]
+    public void GetTeacherEckIdAfterRetrieveStampseudonymTest()
+    {
+        var stampseudonym = EckIdServiceUtil.GenerateStampseudonym(ValidTeacherHpgn);
+        var retrievedEckId = EckIdServiceUtil.GenerateEckId(stampseudonym, ValidChainGuid, ValidSectorGuid);
+        Assert.AreEqual(ValidTeacherEckId, retrievedEckId);
     }
 }

@@ -16,46 +16,45 @@ limitations under the License.
 */
 #endregion
 
-namespace EckID.Operations
+namespace EckID.Operations;
+
+/// <summary>
+/// This class reflects the RetrieveSectors operation of the Nummervoorziening service
+/// </summary>
+public class RetrieveSectorsOperation
 {
     /// <summary>
-    /// This class reflects the RetrieveSectors operation of the Nummervoorziening service
+    /// The EckID object for communication with the service
     /// </summary>
-    public class RetrieveSectorsOperation
+    private readonly EckIDPortClient _eckIdClient;
+
+    /// <summary>
+    /// The actual Retrieve Sectors Request object
+    /// </summary>
+    private readonly RetrieveSectorsRequest _retrieveSectorsRequest = new();
+
+    /// <summary>
+    /// The wrapper class containing the request to be send to the service
+    /// </summary>
+    private readonly retrieveSectorsRequest1 _retrieveSectorsRequestWrapper = new();
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="RetrieveSectorsOperation" /> class with a reference to the ShoolIDClient proxy class
+    /// </summary>
+    /// <param name="eckIdClient">An initialized EckIDPortClient proxy class</param>
+    public RetrieveSectorsOperation(EckIDPortClient eckIdClient)
     {
-        /// <summary>
-        /// The EckID object for communication with the service
-        /// </summary>
-        private readonly EckIDPortClient _eckIdClient;
+        _eckIdClient = eckIdClient;
+    }
 
-        /// <summary>
-        /// The actual Retrieve Sectors Request object
-        /// </summary>
-        private readonly RetrieveSectorsRequest _retrieveSectorsRequest = new RetrieveSectorsRequest();
-
-        /// <summary>
-        /// The wrapper class containing the request to be send to the service
-        /// </summary>
-        private readonly retrieveSectorsRequest1 _retrieveSectorsRequestWrapper = new retrieveSectorsRequest1();
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="RetrieveSectorsOperation" /> class with a reference to the ShoolIDClient proxy class
-        /// </summary>
-        /// <param name="eckIdClient">An initialized EckIDPortClient proxy class</param>
-        public RetrieveSectorsOperation(EckIDPortClient eckIdClient)
-        {
-            _eckIdClient = eckIdClient;
-        }
-
-        /// <summary>
-        /// Sets up a RetrieveSector request, sends it through the provided School ID Client proxy class, retrieves the RetrieveSectorsResponse and returns the provided Sector[].
-        /// </summary>
-        /// <returns>Sector[] containing active sectors</returns>
-        public Sector[] GetSectors()
-        {
-            _retrieveSectorsRequestWrapper.retrieveSectorsRequest = _retrieveSectorsRequest;
-            retrieveSectorsResponse retrieveSectorsReponseWrapper = _eckIdClient.retrieveSectors(_retrieveSectorsRequestWrapper);
-            return retrieveSectorsReponseWrapper.retrieveSectorsResponse1;
-        }
+    /// <summary>
+    /// Sets up a RetrieveSector request, sends it through the provided School ID Client proxy class, retrieves the RetrieveSectorsResponse and returns the provided Sector[].
+    /// </summary>
+    /// <returns>Sector[] containing active sectors</returns>
+    public Sector[] GetSectors()
+    {
+        _retrieveSectorsRequestWrapper.retrieveSectorsRequest = _retrieveSectorsRequest;
+        var retrieveSectorsReponseWrapper = _eckIdClient.retrieveSectors(_retrieveSectorsRequestWrapper);
+        return retrieveSectorsReponseWrapper.retrieveSectorsResponse1;
     }
 }

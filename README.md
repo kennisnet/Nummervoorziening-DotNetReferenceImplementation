@@ -16,12 +16,12 @@ De Nummervoorziening - C#.NET Client Reference Application is een client impleme
 Voor alle bovenstaande functionaliteiten wordt gebruik gemaakt van SOAP Messaging tussen de verschillende actoren. Authenticatie vindt plaats middels PKI-Certificaten die over TLS worden uitgewisseld. Aanvullende informatie over Nummervoorziening kan gevonden worden op de [Edukoppeling Wiki] van [Stichting Kennisnet].  
 
 ## Version
-1.0.0 (20240506)
+1.1.0 (20261217)
 
 ## Gebruikte Technologiën
 
 Bij de ontwikkeling van Nummervoorziening - C#.NET Client Reference Application zijn diverse technologiën ingezet:
- * .NET core v8 - Microsoft's .NET Framework
+ * .NET core v10 - Microsoft's .NET Framework
  * JetBrains Rider - Ontwikkelomgeving
    * dotnet-svcutil - Utility voor het creëren van WCF proxy service interface op basis van een WSDL
  * CryptSharp.NET v7.0.1 - Library voor het genereren van hashes middels diverse technologiën waaronder SCrypt
@@ -85,7 +85,6 @@ Het service model is ingericht om de configuratie van de SOAP endpoint binding t
 
 ### appSettings
  * **instanceOIN**: de op de BRIN4 gebaseerde OIN van de School.
- * **certificateDnsIdentity**: de DNS identity behorend bij het client certificaat. 
  * **certificateFileName**: De bestandsnaam van het client certificaat. Het certificaat, een pfx/p12 bestand, wordt verwacht geplaatst te zijn in dezelfde directory als de *App.config*, en beveiligd te zijn met een wachtwoord.
  * **certificatePassword**: Het wachtwoord behorend bij het client certificaat.
 

@@ -16,62 +16,63 @@ limitations under the License.
 */
 #endregion
 
-namespace EckID.Operations
+namespace EckID.Operations;
+
+using System;
+
+/// <summary>
+/// This class reflects the ReplaceStampseudonym operation of the Nummervoorziening service
+/// </summary>
+public class ReplaceStampseudonymOperation
 {
-    using System;
+    /// <summary>
+    /// The EckID object for communication with the service
+    /// </summary>
+    private readonly EckIDPortClient _eckIdClient;
 
     /// <summary>
-    /// This class reflects the ReplaceStampseudonym operation of the Nummervoorziening service
+    /// Initializes a new instance of the <see cref="ReplaceStampseudonymOperation" /> class with a reference to the ShoolIDClient proxy class
     /// </summary>
-    public class ReplaceStampseudonymOperation
+    /// <param name="eckIdClient">An initialized EckIDPortClient proxy class</param>
+    public ReplaceStampseudonymOperation(EckIDPortClient eckIdClient)
     {
-        /// <summary>
-        /// The EckID object for communication with the service
-        /// </summary>
-        private readonly EckIDPortClient _eckIdClient;
+        _eckIdClient = eckIdClient;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ReplaceStampseudonymOperation" /> class with a reference to the ShoolIDClient proxy class
-        /// </summary>
-        /// <param name="eckIdClient">An initialized EckIDPortClient proxy class</param>
-        public ReplaceStampseudonymOperation(EckIDPortClient eckIdClient)
+    /// <summary>
+    /// Provides the parameters as a ReplaceEckIDRequest to the Nummervoorziening service, fetches the ReplaceEckIDResponse and returns the ECK ID.
+    /// </summary>
+    /// <param name="newHpgnValue">The scrypt hashed new PGN</param>
+    /// <param name="oldHpgnValue">The scrypt hashed old PGN</param>
+    /// <param name="effectiveDate">The date for the substitution to become active (optional)</param>
+    /// <returns>The generated School ID</returns>
+    public string ReplaceStampseudonym(string newHpgnValue, string oldHpgnValue, DateTime? effectiveDate)
+    {
+        var replaceEckIdRequest = new ReplaceStampseudonymRequest();
+        var newHpgn = new HPgn();
+        var oldHpgn = new HPgn();
+
+        newHpgn.Value = newHpgnValue;
+        oldHpgn.Value = oldHpgnValue;
+
+        replaceEckIdRequest.hpgnNew = newHpgn;
+        replaceEckIdRequest.hpgnOld = oldHpgn;
+
+        if (effectiveDate != null)
         {
-            _eckIdClient = eckIdClient;
+            replaceEckIdRequest.effectiveDateSpecified = true;
+            replaceEckIdRequest.effectiveDate = (DateTime)effectiveDate;
         }
 
-        /// <summary>
-        /// Provides the parameters as a ReplaceEckIDRequest to the Nummervoorziening service, fetches the ReplaceEckIDResponse and returns the ECK ID.
-        /// </summary>
-        /// <param name="newHpgnValue">The scrypt hashed new PGN</param>
-        /// <param name="oldHpgnValue">The scrypt hashed old PGN</param>
-        /// <param name="effectiveDate">The date for the substitution to become active (optional)</param>
-        /// <returns>The generated School ID</returns>
-        public string ReplaceStampseudonym(string newHpgnValue, string oldHpgnValue, DateTime? effectiveDate)
+        var replaceEckIdRequestWrapper = new replaceStampseudonymRequest1
         {
-            ReplaceStampseudonymRequest replaceEckIDRequest = new ReplaceStampseudonymRequest();
-            HPgn newHpgn = new HPgn();
-            HPgn oldHpgn = new HPgn();
-
-            newHpgn.Value = newHpgnValue;
-            oldHpgn.Value = oldHpgnValue;
-
-            replaceEckIDRequest.hpgnNew = newHpgn;
-            replaceEckIDRequest.hpgnOld = oldHpgn;
-
-            if (effectiveDate != null)
-            {
-                replaceEckIDRequest.effectiveDateSpecified = true;
-                replaceEckIDRequest.effectiveDate = (DateTime)effectiveDate;
-            }
-
-            replaceStampseudonymRequest1 replaceEckIDRequestWrapper = new replaceStampseudonymRequest1();
-            replaceEckIDRequestWrapper.replaceStampseudonymRequest = replaceEckIDRequest;
-            replaceStampseudonymResponse1 replaceEckIDResponseWrapper = _eckIdClient.replaceStampseudonym(replaceEckIDRequestWrapper);
-            ReplaceStampseudonymResponse replaceEckIDResponse = replaceEckIDResponseWrapper.replaceStampseudonymResponse;
+            replaceStampseudonymRequest = replaceEckIdRequest
+        };
+        var replaceEckIdResponseWrapper = _eckIdClient.replaceStampseudonym(replaceEckIdRequestWrapper);
+        var replaceEckIdResponse = replaceEckIdResponseWrapper.replaceStampseudonymResponse;
                         
-            Stampseudonym eckId = replaceEckIDResponse.stampseudonym;
+        var eckId = replaceEckIdResponse.stampseudonym;
 
-            return eckId.Value;
-        }
+        return eckId.Value;
     }
 }

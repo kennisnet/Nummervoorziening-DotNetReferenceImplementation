@@ -16,54 +16,53 @@ limitations under the License.
 */
 #endregion
 
-namespace UnitTestProject
+namespace UnitTestProject;
+
+using System;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+/// <summary>
+/// Demonstrates correct usage of the "Ping" operation
+/// </summary>
+[TestClass]
+public class PingOperationUnitTest : AbstractUnitTest
 {
-    using System;
-    using Microsoft.VisualStudio.TestTools.UnitTesting;
+    /// <summary>
+    /// Tests Nummervoorziening service availability.
+    /// </summary>
+    [TestMethod]
+    public void GetAvailabilityTest()
+    {
+        Assert.IsTrue(EckIdServiceUtil.IsEckIdAvailable());
+    }
 
     /// <summary>
-    /// Demonstrates correct usage of the "Ping" operation
+    /// Tests correct version of Nummervoorziening service.
     /// </summary>
-    [TestClass]
-    public class PingOperationUnitTest : AbstractUnitTest
+    [TestMethod]
+    public void GetEckIdVersionTest()
     {
-        /// <summary>
-        /// Tests Nummervoorziening service availability.
-        /// </summary>
-        [TestMethod]
-        public void GetAvailabilityTest()
-        {
-            Assert.AreEqual(true, EckIDServiceUtil.IsEckIdAvailable());
-        }
-
-        /// <summary>
-        /// Tests correct version of Nummervoorziening service.
-        /// </summary>
-        [TestMethod]
-        public void GetEckIdVersionTest()
-        {
-            string expectedValue = "2.0";
-            Assert.AreEqual(expectedValue, EckIDServiceUtil.GetEckIdVersion().Substring(0, expectedValue.Length));
-        }        
+        const string expectedValue = "2.3";
+        Assert.AreEqual(expectedValue, EckIdServiceUtil.GetEckIdVersion()[..expectedValue.Length]);
+    }        
         
-        /// <summary>
-        /// Tests that time on server is not too different from local time.
-        /// </summary>
-        [TestMethod]
-        public void GetEckIdDateTimeTest()
-        {
-            double allowedGapInMinutes = 180;
+    /// <summary>
+    /// Tests that time on server is not too different from local time.
+    /// </summary>
+    [TestMethod]
+    public void GetEckIdDateTimeTest()
+    {
+        const double allowedGapInMinutes = 180;
 
-            DateTime? timeOnServer = EckIDServiceUtil.GetEckIdDateTime();
-            DateTime currentDateTime = DateTime.Now;
+        var timeOnServer = EckIdServiceUtil.GetEckIdDateTime();
+        var currentDateTime = DateTime.Now;
 
-            // Check if the DateTime we received is valid
-            Assert.IsNotNull(timeOnServer);
+        // Check if the DateTime we received is valid
+        Assert.IsNotNull(timeOnServer);
 
-            // Check if the gap between DateTime on the server and the local machine is acceptable
-            TimeSpan timeGap = currentDateTime.Subtract((DateTime)timeOnServer);
-            double gapInMinutes = Math.Abs(timeGap.TotalMinutes);
-            Assert.IsTrue(gapInMinutes <= allowedGapInMinutes);
-        }
+        // Check if the gap between DateTime on the server and the local machine is acceptable
+        var timeGap = currentDateTime.Subtract((DateTime)timeOnServer);
+        var gapInMinutes = Math.Abs(timeGap.TotalMinutes);
+        Assert.IsLessThanOrEqualTo(allowedGapInMinutes, gapInMinutes);
     }
 }
